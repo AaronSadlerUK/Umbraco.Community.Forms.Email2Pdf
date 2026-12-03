@@ -160,14 +160,46 @@ namespace Umbraco.Community.Forms.Email2Pdf.Rendering
             Directory.CreateDirectory(folder);
 
             var fetcher = new BrowserFetcher(new BrowserFetcherOptions { Path = folder, Browser = SupportedBrowser.ChromeHeadlessShell });
-            InstalledBrowser? installed = fetcher.GetInstalledBrowsers().FirstOrDefault(b => b.Browser == SupportedBrowser.ChromeHeadlessShell && b.BuildId == Chrome.DefaultBuildId);
-            if (installed == null)
+            InstalledBrowser? installed = FindInstalled(fetcher);
+            if (installed != null)
             {
-                _logger.LogInformation("Email2Pdf: downloading Chrome headless shell {BuildId} to {Folder}", Chrome.DefaultBuildId, folder);
-                installed = await fetcher.DownloadAsync().WaitAsync(cancellationToken);
+                return installed.GetExecutablePath();
+            }
+
+            // Other processes (another site, app instance or slot) may share this folder: only one downloads at a time.
+            using (await AcquireFileLockAsync(Path.Combine(folder, ".download.lock"), cancellationToken))
+            {
+                installed = FindInstalled(fetcher);
+                if (installed == null)
+                {
+                    _logger.LogInformation("Email2Pdf: downloading Chrome headless shell {BuildId} to {Folder}", Chrome.DefaultBuildId, folder);
+                    installed = await fetcher.DownloadAsync().WaitAsync(cancellationToken);
+                }
             }
 
             return installed.GetExecutablePath();
+        }
+
+        private static InstalledBrowser? FindInstalled(BrowserFetcher fetcher) =>
+            fetcher.GetInstalledBrowsers().FirstOrDefault(b =>
+                b.Browser == SupportedBrowser.ChromeHeadlessShell &&
+                b.BuildId == Chrome.DefaultBuildId &&
+                File.Exists(b.GetExecutablePath()));
+
+        private static async Task<IDisposable> AcquireFileLockAsync(string path, CancellationToken cancellationToken)
+        {
+            DateTime giveUp = DateTime.UtcNow.AddMinutes(10);
+            while (true)
+            {
+                try
+                {
+                    return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                }
+                catch (IOException) when (DateTime.UtcNow < giveUp)
+                {
+                    await Task.Delay(500, cancellationToken);
+                }
+            }
         }
 
         private static string Inches(double value) => FormattableString.Invariant($"{value}in");
