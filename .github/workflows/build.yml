@@ -1,7 +1,7 @@
 name: Build and publish
 
-# Every push and pull request builds and packs (a 1.0.0-ci.N package is attached to the run).
-# Pushing a tag such as v1.0.0 also publishes that version to NuGet and creates a GitHub release.
+# Every push and pull request builds and packs (a 0.0.0-ci.N package is attached to the run).
+# Pushing a tag such as v1.0.0 (or v1.0.0-beta.1, published as a prerelease) also publishes that version to NuGet and creates a GitHub release.
 on:
   push:
     branches: [ main ]
@@ -31,7 +31,7 @@ jobs:
       - name: Version
         id: version
         run: |
-          $v = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.Substring(1) } else { "1.0.0-ci.$env:GITHUB_RUN_NUMBER" }
+          $v = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.Substring(1) } else { "0.0.0-ci.$env:GITHUB_RUN_NUMBER" }
           "value=$v" >> $env:GITHUB_OUTPUT
           "Version: $v"
 
@@ -78,4 +78,4 @@ jobs:
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" artifacts/* --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --generate-notes
+        run: gh release create "${{ github.ref_name }}" artifacts/* --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --generate-notes $([[ "${{ github.ref_name }}" == *-* ]] && echo --prerelease)

@@ -9,7 +9,7 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
 
     <PackageId>Umbraco.Community.Forms.Email2Pdf</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.0.0-beta.1</Version>
     <Title>Umbraco Forms Email2Pdf</Title>
     <Product>Umbraco.Community.Forms.Email2Pdf</Product>
     <Authors>Aaron Sadler</Authors>
