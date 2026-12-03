@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- CefSharp (Chromium Embedded Framework) is Windows-only. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <PackageId>Umbraco.Community.Forms.Email2Pdf</PackageId>
+    <Version>1.0.0</Version>
+    <Title>Umbraco Forms Email2Pdf</Title>
+    <Product>Umbraco.Community.Forms.Email2Pdf</Product>
+    <Authors>Aaron Sadler</Authors>
+    <Company>Aaron Sadler</Company>
+    <Copyright>Copyright (c) 2026 Aaron Sadler</Copyright>
+    <Description>An Umbraco Forms workflow that sends the built-in Razor template email with a PDF copy of the email attached. PDFs are rendered with Chromium (CefSharp), free and open source - no PDF licence needed.</Description>
+    <PackageTags>umbraco umbraco-marketplace umbraco-forms forms workflow email pdf chromium cefsharp</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageProjectUrl>https://github.com/AaronSadlerUK/Umbraco.Community.Forms.Email2Pdf</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/AaronSadlerUK/Umbraco.Community.Forms.Email2Pdf</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Umbraco.Forms.Core.Providers" Version="[17.7.1, 18.0.0)" />
+    <PackageReference Include="CefSharp.OffScreen.NETCore" Version="156.0.300" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\docs\icon.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

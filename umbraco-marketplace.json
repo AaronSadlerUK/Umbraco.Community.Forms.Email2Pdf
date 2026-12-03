@@ -1,0 +1,26 @@
+{
+  "$schema": "https://marketplace.umbraco.com/umbraco-marketplace-schema.json",
+  "Title": "Umbraco Forms Email2Pdf",
+  "Description": "An Umbraco Forms workflow that sends the built-in Razor template email with a PDF copy of the email attached. PDFs are rendered with Chromium (CefSharp): free, open source and with no PDF library licence to buy.",
+  "Category": "Editor Tools",
+  "AlternateCategory": "Developer Tools",
+  "LicenseTypes": [
+    "Free"
+  ],
+  "PackageType": "Package",
+  "Tags": [
+    "Umbraco Forms",
+    "Forms",
+    "Workflow",
+    "Email",
+    "PDF"
+  ],
+  "DocumentationUrl": "https://github.com/AaronSadlerUK/Umbraco.Community.Forms.Email2Pdf#readme",
+  "IssueTrackerUrl": "https://github.com/AaronSadlerUK/Umbraco.Community.Forms.Email2Pdf/issues",
+  "AuthorDetails": {
+    "Name": "Aaron Sadler",
+    "Url": "https://aaronsadler.dev",
+    "ImageUrl": "https://avatars.githubusercontent.com/u/9937803?v=4",
+    "SyncContributorsFromRepository": true
+  }
+}
