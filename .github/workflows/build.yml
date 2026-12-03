@@ -53,6 +53,7 @@ jobs:
     environment: nuget
     permissions:
       contents: write
+      id-token: write   # NuGet trusted publishing (OIDC): no API key stored
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -63,9 +64,16 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      # Needs the NUGET_API_KEY secret (nuget.org > API Keys, scoped to push Umbraco.Community.Forms.Email2Pdf).
+      # Trusted publishing: nuget.org > your account > Trusted Publishing has a policy for this repository,
+      # workflow file build.yml and environment nuget. NUGET_USER is a repository variable: your nuget.org username.
+      - name: NuGet login
+        id: nuget
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
       - name: Publish to NuGet
-        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.nuget.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
       - name: GitHub release
         env:
