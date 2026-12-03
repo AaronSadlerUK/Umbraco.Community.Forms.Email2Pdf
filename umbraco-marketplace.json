@@ -19,8 +19,23 @@
   "IssueTrackerUrl": "https://github.com/AaronSadlerUK/Umbraco.Community.Forms.Email2Pdf/issues",
   "AuthorDetails": {
     "Name": "Aaron Sadler",
+    "Description": "Aaron is an Umbraco Certified Master who has been working with Umbraco since early V7.",
     "Url": "https://aaronsadler.dev",
     "ImageUrl": "https://avatars.githubusercontent.com/u/9937803?v=4",
     "SyncContributorsFromRepository": true
-  }
+  },
+  "PackagesByAuthor": [
+    "Umbraco.Community.UmbNav",
+    "Umbraco.Community.MemberLogin",
+    "Umbraco.Community.Forms.uCaptcha",
+    "Umbraco.Community.Smidge",
+    "Umbraco.Community.Imaging.ImageSharp",
+    "Umbraco.Community.ValidationAttributes"
+  ],
+  "RelatedPackages": [
+    {
+      "PackageId": "Umbraco.Community.Forms.uCaptcha",
+      "Description": "Captcha for Umbraco Forms: hCaptcha, reCAPTCHA and Cloudflare Turnstile."
+    }
+  ]
 }
