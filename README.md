@@ -6,24 +6,45 @@
 
 An Umbraco Forms workflow that sends the built-in **"Send email with template (Razor)"** email with a **PDF copy of the email attached**.
 
-PDFs are rendered with Chromium via [CefSharp](https://github.com/cefsharp/CefSharp), so they look exactly like the email does in a browser. It's free and open source, so there's no PDF library licence to buy.
+PDFs are rendered by headless Chrome (via [PuppeteerSharp](https://github.com/hardkoded/puppeteer-sharp)) on **Windows, Linux and macOS**, so they look exactly like the email does in a browser. It's free and open source, so there's no PDF library licence to buy.
 
 ## Features
 
 - **The built-in workflow, plus a PDF.** It extends Umbraco Forms' own Razor email workflow, so you get the same settings, the same templates and the same behaviour.
-- **Chromium rendering.** Modern CSS, web fonts and images all render as they would in a browser.
+- **Chrome rendering, on any OS.** Modern CSS, web fonts and images all render as they would in a browser.
+- **Zero setup.** Chrome headless shell is downloaded automatically in the background when the site starts, or point it at a Chrome you've installed.
 - **Never loses a submission.** If the PDF can't be rendered, the email is still sent without it, and the error is logged.
 - **Tidy subjects and file names.** HTML is stripped from the subject (for example when a rich text placeholder is used), and the PDF is named after the subject.
 - **Forgiving sender address.** `name@example.com;` and other multi-address values are reduced to the first address.
-- **Configurable.** Paper size, margins, CSS media type, concurrency and timeout can all be set in `appsettings.json`.
+- **Configurable.** Paper size, margins, CSS media type, concurrency, timeout and Chrome itself can all be set in `appsettings.json`.
 
 ## Requirements
 
 | | |
 |---|---|
 | Umbraco CMS / Forms | 17.x |
-| .NET | 10, **Windows** (`net10.0-windows`). Chromium Embedded Framework is Windows-only. |
-| Hosting | Windows, 64-bit: IIS, or Azure App Service with a 64-bit worker process |
+| .NET | 10 |
+| OS | Windows, Linux or macOS, x64 or arm64 |
+
+The site needs to be able to start a Chrome process. On first start it downloads Chrome headless shell (about 100 MB) to a folder in the system temp folder, unless you set `ChromeExecutablePath`.
+
+### Linux and Docker
+
+Chrome needs some system libraries, and fonts. On Debian/Ubuntu-based images (including the official .NET images):
+
+```dockerfile
+RUN apt-get update && apt-get install -y --no-install-recommends     libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1     libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2     fonts-liberation  && rm -rf /var/lib/apt/lists/*
+```
+
+### Fonts
+
+The package ships no fonts: Chrome uses the fonts installed on the server.
+
+- **Windows** already has the fonts most email templates use (Arial, Helvetica substitutes, Times New Roman and so on).
+- **Linux**: `fonts-liberation` (SIL Open Font License) is metric-compatible with Arial, Times New Roman and Courier New, so the layout matches Windows and only the letter shapes differ slightly.
+- **Identical output everywhere:** use an open-licensed web font (for example from Google Fonts) in your email template with `@font-face`.
+
+Microsoft's fonts (Arial and others) are not open source. They can be installed on a Linux server you run with `ttf-mscorefonts-installer`, under Microsoft's licence, but don't include them in images or packages you distribute.
 
 ## Installation
 
@@ -31,29 +52,7 @@ PDFs are rendered with Chromium via [CefSharp](https://github.com/cefsharp/CefSh
 dotnet add package Umbraco.Community.Forms.Email2Pdf
 ```
 
-Your web project must target Windows and set a runtime identifier, so the Chromium files are copied to the output:
-
-```xml
-<PropertyGroup>
-  <TargetFramework>net10.0-windows</TargetFramework>
-  <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-  <SelfContained>false</SelfContained>
-</PropertyGroup>
-```
-
-Exclude CefSharp from Umbraco's assembly scanning in `appsettings.json`. Otherwise Umbraco tries to load the Chromium sub-process assembly at startup:
-
-```json
-{
-  "Umbraco": {
-    "CMS": {
-      "TypeFinder": {
-        "AdditionalAssemblyExclusionEntries": [ "CefSharp" ]
-      }
-    }
-  }
-}
-```
+That's it: no other code or configuration is needed.
 
 ## Usage
 
@@ -80,29 +79,37 @@ All settings are optional. These are the defaults:
     "PrintBackground": true,
     "MaxConcurrentRenders": 2,
     "RenderTimeoutSeconds": 60,
-    "DefaultFileName": "form"
+    "DefaultFileName": "form",
+    "ChromeExecutablePath": null,
+    "ChromeDownloadPath": null,
+    "ChromeArgs": [],
+    "StartChromeOnStartup": true
   }
 }
 ```
 
 - **Paper and margins:** in inches. The defaults give A4, with page content just under 600 CSS pixels wide, so email templates' mobile styles (`max-width: 600px`) apply.
 - **`CssMediaType`:** `screen` makes the PDF look like the email. Use `print` to apply your template's print styles instead.
+- **`ChromeExecutablePath`:** use an installed Chrome or Chromium (for example `/usr/bin/chromium` in Docker) instead of downloading one.
+- **`ChromeDownloadPath`:** where the downloaded Chrome is kept. Defaults to `email2pdf-chrome` in the system temp folder.
+- **`ChromeArgs`:** extra Chrome switches for restricted hosts, for example `[ "--single-process", "--no-zygote" ]`.
+- **`StartChromeOnStartup`:** download and start Chrome in the background when the site starts, so the first submission doesn't wait.
 - **`WorkflowId`:** only for migrating. If you're replacing your own "email with PDF" workflow type, set this to that type's ID and your existing form workflows will use this package without being edited.
 
 ### Using a different renderer
 
-PDFs are produced by `IHtmlToPdfRenderer`. Register your own implementation before the package's composer runs to use another engine.
+PDFs are produced by `IHtmlToPdfRenderer`. To use another engine, register your own implementation in a composer marked `[ComposeBefore(typeof(Email2PdfComposer))]`.
 
 ## How it works
 
 The workflow subclasses Umbraco Forms' `SendRazorEmail` and passes it a wrapped `IWorkflowEmailService`. When the built-in workflow has rendered the email and is about to send it, the wrapper:
 
-1. renders the email HTML to a PDF in an off-screen Chromium browser;
+1. renders the email HTML to a PDF in headless Chrome;
 2. attaches the PDF;
 3. hands the email to Umbraco Forms' own email service.
 
-Chromium starts the first time a PDF is needed, on a dedicated thread, and shuts down with the application.
+One Chrome process is shared by every PDF. It's restarted automatically if it stops, and closed with the application.
 
 ## Licence
 
-[MIT](LICENSE). CefSharp is BSD licensed, and Chromium is BSD-style licensed.
+[MIT](LICENSE). PuppeteerSharp is MIT licensed, and Chrome headless shell is BSD-style licensed.

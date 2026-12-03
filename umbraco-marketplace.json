@@ -1,7 +1,7 @@
 {
   "$schema": "https://marketplace.umbraco.com/umbraco-marketplace-schema.json",
   "Title": "Umbraco Forms Email2Pdf",
-  "Description": "An Umbraco Forms workflow that sends the built-in Razor template email with a PDF copy of the email attached. PDFs are rendered with Chromium (CefSharp): free, open source and with no PDF library licence to buy.",
+  "Description": "An Umbraco Forms workflow that sends the built-in Razor template email with a PDF copy of the email attached. PDFs are rendered with headless Chrome on Windows, Linux and macOS: free, open source and with no PDF library licence to buy.",
   "Category": "Editor Tools",
   "AlternateCategory": "Developer Tools",
   "LicenseTypes": [

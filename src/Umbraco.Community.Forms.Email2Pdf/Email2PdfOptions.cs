@@ -52,5 +52,23 @@ namespace Umbraco.Community.Forms.Email2Pdf
 
         /// <summary>The PDF file name when the email has no subject.</summary>
         public string DefaultFileName { get; set; } = "form";
+
+        /// <summary>
+        /// The Chrome or Chromium executable to use. When empty, Chrome headless shell is downloaded
+        /// to <see cref="ChromeDownloadPath"/> on first use.
+        /// </summary>
+        public string? ChromeExecutablePath { get; set; }
+
+        /// <summary>Where Chrome headless shell is downloaded to. Defaults to a folder in the system temp folder.</summary>
+        public string? ChromeDownloadPath { get; set; }
+
+        /// <summary>Extra Chrome command-line switches, e.g. "--single-process" for restricted hosts.</summary>
+        public string[] ChromeArgs { get; set; } = [];
+
+        /// <summary>
+        /// Download (if needed) and start Chrome in the background when the site starts, so the first
+        /// form submission doesn't wait for it.
+        /// </summary>
+        public bool StartChromeOnStartup { get; set; } = true;
     }
 }

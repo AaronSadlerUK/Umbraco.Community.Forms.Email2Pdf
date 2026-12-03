@@ -13,7 +13,8 @@ namespace Umbraco.Community.Forms.Email2Pdf.Composing
         public void Compose(IUmbracoBuilder builder)
         {
             builder.Services.Configure<Email2PdfOptions>(builder.Config.GetSection(Email2PdfOptions.SectionName));
-            builder.Services.TryAddSingleton<IHtmlToPdfRenderer, CefHtmlToPdfRenderer>();
+            builder.Services.TryAddSingleton<IHtmlToPdfRenderer, ChromeHtmlToPdfRenderer>();
+            builder.Services.AddHostedService<ChromeWarmUp>();
             builder.FormsWorkflows().Add<SendEmailWithPdf>();
         }
     }

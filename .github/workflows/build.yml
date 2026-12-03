@@ -13,12 +13,26 @@ permissions:
   contents: read
 
 jobs:
+  test:
+    # Chrome rendering is tested on Linux and Windows.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest ]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test Umbraco.Community.Forms.Email2Pdf.sln --configuration Release
+
   build:
-    # The package targets net10.0-windows (CefSharp / Chromium Embedded Framework).
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: pwsh
+    needs: test
+    runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.value }}
     steps:
@@ -31,15 +45,12 @@ jobs:
       - name: Version
         id: version
         run: |
-          $v = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.Substring(1) } else { "0.0.0-ci.$env:GITHUB_RUN_NUMBER" }
-          "value=$v" >> $env:GITHUB_OUTPUT
-          "Version: $v"
-
-      - name: Build
-        run: dotnet build Umbraco.Community.Forms.Email2Pdf.sln --configuration Release -p:Version=${{ steps.version.outputs.value }}
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF_NAME#v}"; else v="0.0.0-ci.$GITHUB_RUN_NUMBER"; fi
+          echo "value=$v" >> "$GITHUB_OUTPUT"
+          echo "Version: $v"
 
       - name: Pack
-        run: dotnet pack src/Umbraco.Community.Forms.Email2Pdf/Umbraco.Community.Forms.Email2Pdf.csproj --configuration Release --no-build -p:Version=${{ steps.version.outputs.value }} --output artifacts
+        run: dotnet pack src/Umbraco.Community.Forms.Email2Pdf/Umbraco.Community.Forms.Email2Pdf.csproj --configuration Release -p:Version=${{ steps.version.outputs.value }} --output artifacts
 
       - uses: actions/upload-artifact@v4
         with:
