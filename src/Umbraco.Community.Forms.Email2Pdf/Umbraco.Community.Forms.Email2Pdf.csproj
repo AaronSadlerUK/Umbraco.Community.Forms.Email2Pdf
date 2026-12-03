@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <!-- net8.0: Umbraco 13 / Forms 13.  net10.0: Umbraco 17 / Forms 17. -->
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
 
@@ -14,10 +15,17 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="Umbraco.Forms.Core.Providers" Version="[17.7.1, 18.0.0)" />
     <PackageReference Include="PuppeteerSharp" Version="25.19.0" />
   </ItemGroup>
 
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <PackageReference Include="Umbraco.Forms.Core.Providers" Version="[13.4.0, 14.0.0)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Umbraco.Forms.Core.Providers" Version="[17.7.1, 18.0.0)" />
+  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="Umbraco.Community.Forms.Email2Pdf.Tests" />

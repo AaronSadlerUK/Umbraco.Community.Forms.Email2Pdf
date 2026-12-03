@@ -22,8 +22,8 @@ PDFs are rendered by headless Chrome (via [PuppeteerSharp](https://github.com/ha
 
 | | |
 |---|---|
-| Umbraco CMS / Forms | 17.x |
-| .NET | 10 |
+| Umbraco CMS / Forms | 13 (Forms 13.4 or later) or 17 |
+| .NET | 8 (Umbraco 13) or 10 (Umbraco 17) |
 | OS | Windows, Linux or macOS, x64 or arm64 |
 
 The site needs to be able to start a Chrome process. On first start it downloads Chrome headless shell (about 100 MB) to a folder in the system temp folder, unless you set `ChromeExecutablePath`.
