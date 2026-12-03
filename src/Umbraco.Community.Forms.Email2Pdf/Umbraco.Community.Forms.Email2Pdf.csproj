@@ -31,7 +31,8 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Umbraco.Forms.Core.Providers" Version="[17.7.1, 18.0.0)" />
-    <PackageReference Include="CefSharp.OffScreen.NETCore" Version="156.0.300" />
+    <!-- PrivateAssets="none": CefSharp's build targets must flow to the website so Chromium's locales and resources are copied. -->
+    <PackageReference Include="CefSharp.OffScreen.NETCore" Version="156.0.300" PrivateAssets="none" />
   </ItemGroup>
 
   <ItemGroup>
